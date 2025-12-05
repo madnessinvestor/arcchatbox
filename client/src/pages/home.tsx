@@ -95,7 +95,7 @@ export default function Home() {
             <MessageSquare className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">
-            ARC Message Sender
+            arcnameon-chain
           </h1>
           <p className="text-muted-foreground">
             Send messages on the Arc Testnet blockchain
