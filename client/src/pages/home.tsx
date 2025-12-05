@@ -98,11 +98,11 @@ export default function Home() {
             ARC Message Sender
           </h1>
           <p className="text-muted-foreground">
-            Send messages on the ARC Testnet blockchain
+            Send messages on the Arc Testnet blockchain
           </p>
           <Badge variant="outline" className="mt-2" data-testid="badge-network-name">
             <Globe className="w-3 h-3 mr-1" />
-            ARC Testnet
+            Arc Testnet
           </Badge>
         </div>
 
@@ -154,8 +154,8 @@ export default function Home() {
                     <Globe className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold">Step 2: Switch to ARC Testnet</h3>
-                    <p className="text-sm text-muted-foreground">Add and switch to the ARC Testnet network</p>
+                    <h3 className="font-semibold">Step 2: Switch to Arc Testnet</h3>
+                    <p className="text-sm text-muted-foreground">Add and switch to the Arc Testnet network</p>
                   </div>
                 </div>
 
@@ -163,7 +163,7 @@ export default function Home() {
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between gap-4 flex-wrap">
                       <span className="text-muted-foreground">Network Name:</span>
-                      <span className="font-medium">ARC Testnet</span>
+                      <span className="font-medium">Arc Testnet</span>
                     </div>
                     <div className="flex justify-between gap-4 flex-wrap">
                       <span className="text-muted-foreground">Chain ID:</span>
@@ -194,7 +194,7 @@ export default function Home() {
                   ) : (
                     <>
                       <Plus className="mr-2 h-5 w-5" />
-                      Add ARC Testnet to Wallet
+                      Add Arc Testnet to Wallet
                     </>
                   )}
                 </Button>
@@ -217,7 +217,7 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     <Check className="w-5 h-5 text-green-500" />
                     <div>
-                      <p className="font-medium text-green-700 dark:text-green-400">Connected to ARC Testnet</p>
+                      <p className="font-medium text-green-700 dark:text-green-400">Connected to Arc Testnet</p>
                       <p className="text-sm text-muted-foreground font-mono">
                         {address?.slice(0, 6)}...{address?.slice(-4)}
                       </p>
@@ -240,7 +240,7 @@ export default function Home() {
                   </div>
 
                   <div className="p-4 rounded-lg bg-muted/30 border border-border text-sm text-muted-foreground">
-                    You need USDC to pay for transaction fees on ARC Testnet. Click below to get free test USDC.
+                    You need USDC to pay for transaction fees on Arc Testnet. Click below to get free test USDC.
                   </div>
 
                   <Button 
@@ -275,7 +275,7 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     <Check className="w-5 h-5 text-green-500" />
                     <div>
-                      <p className="font-medium text-green-700 dark:text-green-400">Connected to ARC Testnet</p>
+                      <p className="font-medium text-green-700 dark:text-green-400">Connected to Arc Testnet</p>
                       <p className="text-sm text-muted-foreground font-mono">
                         {address?.slice(0, 6)}...{address?.slice(-4)}
                       </p>
@@ -335,7 +335,7 @@ export default function Home() {
         </Card>
 
         <div className="text-center text-sm text-muted-foreground space-y-1">
-          <p>Powered by ARC Network</p>
+          <p>Powered by Arc Network</p>
           <a 
             href="https://www.arc.network" 
             target="_blank" 

@@ -23,14 +23,14 @@ const CONTRACT_ADDRESS = "0xc5bc5C2a86eC3bF0Ee70Bf13c9CE01b52Be18c6E";
 export const ARC_TESTNET = {
   chainId: 5042002,
   chainIdHex: "0x4CEF52",
-  chainName: "ARC Testnet",
+  chainName: "Arc Testnet",
   nativeCurrency: {
     name: "USDC",
     symbol: "USDC",
     decimals: 18,
   },
-  rpcUrls: ["https://5042002.rpc.thirdweb.com"],
-  blockExplorerUrls: ["https://www.arc.network"],
+  rpcUrls: ["https://rpc.testnet.arc.network"],
+  blockExplorerUrls: ["https://testnet.arcscan.app"],
 };
 
 export type TransactionStatus = "idle" | "pending" | "success" | "error";
@@ -229,7 +229,7 @@ export function getNetworkName(chainId: number | null): string {
     80001: "Mumbai Testnet",
     56: "BSC Mainnet",
     97: "BSC Testnet",
-    5042002: "ARC Testnet",
+    5042002: "Arc Testnet",
   };
 
   return networks[chainId] || `Chain ID: ${chainId}`;
@@ -300,7 +300,7 @@ export function getExplorerUrl(chainId: number | null, txHash: string): string {
     11155111: "https://sepolia.etherscan.io/tx/",
     137: "https://polygonscan.com/tx/",
     80001: "https://mumbai.polygonscan.com/tx/",
-    5042002: "https://www.arc.network/tx/",
+    5042002: "https://testnet.arcscan.app/tx/",
   };
 
   const baseUrl = explorers[chainId] || "https://etherscan.io/tx/";
