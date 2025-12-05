@@ -13,8 +13,8 @@ declare global {
 }
 
 const MESSAGE_CONTRACT_ABI = [
-  "function postMessage(string memory _message) public",
-  "event MessageSent(address indexed sender, string message)"
+  "function postMessage(string _message)",
+  "event MessagePosted(address indexed sender, string message, uint256 messageCount)"
 ];
 
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
