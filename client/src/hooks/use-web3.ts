@@ -18,7 +18,20 @@ const MESSAGE_CONTRACT_ABI = [
   "event MessageSent(address indexed sender, string message)"
 ];
 
-const CONTRACT_ADDRESS = "0x0000000000000000000000000000000000000000";
+const CONTRACT_ADDRESS = "0xc5bc5C2a86eC3bF0Ee70Bf13c9CE01b52Be18c6E";
+
+export const ARC_TESTNET = {
+  chainId: 5042002,
+  chainIdHex: "0x4CEF52",
+  chainName: "ARC Testnet",
+  nativeCurrency: {
+    name: "USDC",
+    symbol: "USDC",
+    decimals: 18,
+  },
+  rpcUrls: ["https://5042002.rpc.thirdweb.com"],
+  blockExplorerUrls: ["https://www.arc.network"],
+};
 
 export type TransactionStatus = "idle" | "pending" | "success" | "error";
 
@@ -216,9 +229,51 @@ export function getNetworkName(chainId: number | null): string {
     80001: "Mumbai Testnet",
     56: "BSC Mainnet",
     97: "BSC Testnet",
+    5042002: "ARC Testnet",
   };
 
   return networks[chainId] || `Chain ID: ${chainId}`;
+}
+
+export async function addArcNetwork(): Promise<boolean> {
+  if (!window.ethereum) return false;
+  
+  try {
+    await window.ethereum.request({
+      method: "wallet_addEthereumChain",
+      params: [
+        {
+          chainId: ARC_TESTNET.chainIdHex,
+          chainName: ARC_TESTNET.chainName,
+          nativeCurrency: ARC_TESTNET.nativeCurrency,
+          rpcUrls: ARC_TESTNET.rpcUrls,
+          blockExplorerUrls: ARC_TESTNET.blockExplorerUrls,
+        },
+      ],
+    });
+    return true;
+  } catch (error) {
+    console.error("Failed to add ARC network:", error);
+    return false;
+  }
+}
+
+export async function switchToArcNetwork(): Promise<boolean> {
+  if (!window.ethereum) return false;
+  
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: ARC_TESTNET.chainIdHex }],
+    });
+    return true;
+  } catch (error: unknown) {
+    if ((error as { code?: number })?.code === 4902) {
+      return await addArcNetwork();
+    }
+    console.error("Failed to switch to ARC network:", error);
+    return false;
+  }
 }
 
 export function truncateAddress(address: string): string {
@@ -234,6 +289,7 @@ export function getExplorerUrl(chainId: number | null, txHash: string): string {
     11155111: "https://sepolia.etherscan.io/tx/",
     137: "https://polygonscan.com/tx/",
     80001: "https://mumbai.polygonscan.com/tx/",
+    5042002: "https://www.arc.network/tx/",
   };
 
   const baseUrl = explorers[chainId] || "https://etherscan.io/tx/";
