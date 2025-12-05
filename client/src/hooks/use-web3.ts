@@ -13,8 +13,7 @@ declare global {
 }
 
 const MESSAGE_CONTRACT_ABI = [
-  "function sendMessage(string memory _message) public",
-  "function getMessage() public view returns (string memory)",
+  "function postMessage(string memory _message) public",
   "event MessageSent(address indexed sender, string message)"
 ];
 
@@ -145,7 +144,7 @@ export function useWeb3() {
           state.signer
         );
 
-        const tx = await contract.sendMessage(message);
+        const tx = await contract.postMessage(message);
         
         setState((prev) => ({
           ...prev,
