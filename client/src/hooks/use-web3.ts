@@ -1,0 +1,241 @@
+import { useState, useCallback, useEffect } from "react";
+import { BrowserProvider, Contract, type Signer } from "ethers";
+
+declare global {
+  interface Window {
+    ethereum?: {
+      request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+      on: (event: string, callback: (...args: unknown[]) => void) => void;
+      removeListener: (event: string, callback: (...args: unknown[]) => void) => void;
+      isMetaMask?: boolean;
+    };
+  }
+}
+
+const MESSAGE_CONTRACT_ABI = [
+  "function sendMessage(string memory _message) public",
+  "function getMessage() public view returns (string memory)",
+  "event MessageSent(address indexed sender, string message)"
+];
+
+const CONTRACT_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+export type TransactionStatus = "idle" | "pending" | "success" | "error";
+
+interface Web3State {
+  address: string | null;
+  isConnected: boolean;
+  isConnecting: boolean;
+  chainId: number | null;
+  provider: BrowserProvider | null;
+  signer: Signer | null;
+  error: string | null;
+  txStatus: TransactionStatus;
+  txHash: string | null;
+}
+
+export function useWeb3() {
+  const [state, setState] = useState<Web3State>({
+    address: null,
+    isConnected: false,
+    isConnecting: false,
+    chainId: null,
+    provider: null,
+    signer: null,
+    error: null,
+    txStatus: "idle",
+    txHash: null,
+  });
+
+  const hasMetaMask = typeof window !== "undefined" && !!window.ethereum;
+
+  const connectWallet = useCallback(async () => {
+    if (!window.ethereum) {
+      setState((prev) => ({
+        ...prev,
+        error: "MetaMask not installed. Please install MetaMask to continue.",
+      }));
+      return;
+    }
+
+    setState((prev) => ({ ...prev, isConnecting: true, error: null }));
+
+    try {
+      const provider = new BrowserProvider(window.ethereum);
+      const accounts = (await window.ethereum.request({
+        method: "eth_requestAccounts",
+      })) as string[];
+
+      if (accounts.length === 0) {
+        throw new Error("No accounts found");
+      }
+
+      const signer = await provider.getSigner();
+      const network = await provider.getNetwork();
+
+      setState({
+        address: accounts[0],
+        isConnected: true,
+        isConnecting: false,
+        chainId: Number(network.chainId),
+        provider,
+        signer,
+        error: null,
+        txStatus: "idle",
+        txHash: null,
+      });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to connect wallet";
+      setState((prev) => ({
+        ...prev,
+        isConnecting: false,
+        error: errorMessage,
+      }));
+    }
+  }, []);
+
+  const disconnectWallet = useCallback(() => {
+    setState({
+      address: null,
+      isConnected: false,
+      isConnecting: false,
+      chainId: null,
+      provider: null,
+      signer: null,
+      error: null,
+      txStatus: "idle",
+      txHash: null,
+    });
+  }, []);
+
+  const sendMessage = useCallback(
+    async (message: string) => {
+      if (!state.signer) {
+        setState((prev) => ({
+          ...prev,
+          error: "Wallet not connected",
+        }));
+        return;
+      }
+
+      setState((prev) => ({
+        ...prev,
+        txStatus: "pending",
+        txHash: null,
+        error: null,
+      }));
+
+      try {
+        const contract = new Contract(
+          CONTRACT_ADDRESS,
+          MESSAGE_CONTRACT_ABI,
+          state.signer
+        );
+
+        const tx = await contract.sendMessage(message);
+        
+        setState((prev) => ({
+          ...prev,
+          txHash: tx.hash,
+        }));
+
+        await tx.wait();
+
+        setState((prev) => ({
+          ...prev,
+          txStatus: "success",
+        }));
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : "Transaction failed";
+        setState((prev) => ({
+          ...prev,
+          txStatus: "error",
+          error: errorMessage,
+        }));
+      }
+    },
+    [state.signer]
+  );
+
+  const resetTxStatus = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      txStatus: "idle",
+      txHash: null,
+      error: null,
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (!window.ethereum) return;
+
+    const handleAccountsChanged = (accounts: unknown) => {
+      const accountList = accounts as string[];
+      if (accountList.length === 0) {
+        disconnectWallet();
+      } else if (state.isConnected) {
+        setState((prev) => ({
+          ...prev,
+          address: accountList[0],
+        }));
+      }
+    };
+
+    const handleChainChanged = () => {
+      window.location.reload();
+    };
+
+    window.ethereum.on("accountsChanged", handleAccountsChanged);
+    window.ethereum.on("chainChanged", handleChainChanged);
+
+    return () => {
+      window.ethereum?.removeListener("accountsChanged", handleAccountsChanged);
+      window.ethereum?.removeListener("chainChanged", handleChainChanged);
+    };
+  }, [state.isConnected, disconnectWallet]);
+
+  return {
+    ...state,
+    hasMetaMask,
+    connectWallet,
+    disconnectWallet,
+    sendMessage,
+    resetTxStatus,
+    contractAddress: CONTRACT_ADDRESS,
+  };
+}
+
+export function getNetworkName(chainId: number | null): string {
+  if (!chainId) return "Unknown";
+  
+  const networks: Record<number, string> = {
+    1: "Ethereum Mainnet",
+    5: "Goerli Testnet",
+    11155111: "Sepolia Testnet",
+    137: "Polygon Mainnet",
+    80001: "Mumbai Testnet",
+    56: "BSC Mainnet",
+    97: "BSC Testnet",
+  };
+
+  return networks[chainId] || `Chain ID: ${chainId}`;
+}
+
+export function truncateAddress(address: string): string {
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
+export function getExplorerUrl(chainId: number | null, txHash: string): string {
+  if (!chainId) return "#";
+  
+  const explorers: Record<number, string> = {
+    1: "https://etherscan.io/tx/",
+    5: "https://goerli.etherscan.io/tx/",
+    11155111: "https://sepolia.etherscan.io/tx/",
+    137: "https://polygonscan.com/tx/",
+    80001: "https://mumbai.polygonscan.com/tx/",
+  };
+
+  const baseUrl = explorers[chainId] || "https://etherscan.io/tx/";
+  return `${baseUrl}${txHash}`;
+}
