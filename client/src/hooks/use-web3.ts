@@ -236,7 +236,10 @@ export function getNetworkName(chainId: number | null): string {
 }
 
 export async function addArcNetwork(): Promise<boolean> {
-  if (!window.ethereum) return false;
+  if (!window.ethereum) {
+    alert("Por favor, instale uma wallet como MetaMask ou Rabby para continuar.");
+    return false;
+  }
   
   try {
     await window.ethereum.request({
@@ -259,19 +262,27 @@ export async function addArcNetwork(): Promise<boolean> {
 }
 
 export async function switchToArcNetwork(): Promise<boolean> {
-  if (!window.ethereum) return false;
+  if (!window.ethereum) {
+    alert("Por favor, instale uma wallet como MetaMask ou Rabby para continuar.");
+    return false;
+  }
   
   try {
     await window.ethereum.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: ARC_TESTNET.chainIdHex }],
+      method: "wallet_addEthereumChain",
+      params: [
+        {
+          chainId: ARC_TESTNET.chainIdHex,
+          chainName: ARC_TESTNET.chainName,
+          nativeCurrency: ARC_TESTNET.nativeCurrency,
+          rpcUrls: ARC_TESTNET.rpcUrls,
+          blockExplorerUrls: ARC_TESTNET.blockExplorerUrls,
+        },
+      ],
     });
     return true;
-  } catch (error: unknown) {
-    if ((error as { code?: number })?.code === 4902) {
-      return await addArcNetwork();
-    }
-    console.error("Failed to switch to ARC network:", error);
+  } catch (error) {
+    console.error("Failed to add/switch to ARC network:", error);
     return false;
   }
 }
