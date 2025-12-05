@@ -17,7 +17,7 @@ const MESSAGE_CONTRACT_ABI = [
   "event MessageSent(address indexed sender, string message)"
 ];
 
-const CONTRACT_ADDRESS = "0xbfC0e8815eb5797d1a0079ccb04eaFDCc250E0d";
+const CONTRACT_ADDRESS = "0xbFC0e8B15e5b797d1a00979ccb04eafDCc256DEd";
 
 export const ARC_TESTNET = {
   chainId: 5042002,
