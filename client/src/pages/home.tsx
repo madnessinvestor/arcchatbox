@@ -25,7 +25,7 @@ import {
   Loader2,
   Cast
 } from "lucide-react";
-import { SiX, SiGithub, SiYoutube, SiInstagram, SiTelegram } from "react-icons/si";
+import { SiX, SiGithub, SiYoutube, SiInstagram, SiTelegram, SiDiscord } from "react-icons/si";
 import arcLogo from "@assets/Arc_1764982148542.png";
 
 type Step = 1 | 2 | 3 | 4;
@@ -350,10 +350,10 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <MessageHistory />
+        <MessageHistory refreshTrigger={refreshTrigger} />
 
         <div className="text-center text-sm text-muted-foreground space-y-3">
-          <MessageCounter />
+          <MessageCounter refreshTrigger={refreshTrigger} />
           <p>Powered by eMadness</p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <ThemeToggle />
@@ -410,6 +410,15 @@ export default function Home() {
               data-testid="link-telegram"
             >
               <SiTelegram className="w-4 h-4" />
+            </a>
+            <a 
+              href="https://discord.com/users/madnessinvestor" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              data-testid="link-discord"
+            >
+              <SiDiscord className="w-4 h-4" />
             </a>
           </div>
           <a 
