@@ -104,10 +104,10 @@ export default function Home() {
             data-testid="img-arc-logo"
           />
           <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">
-            Arc Network - Name On-Chain
+            Arc Network - Message on Chain
           </h1>
           <p className="text-muted-foreground">
-            Send messages on the Arc Testnet blockchain
+            Send your message and eternalize it on the Arc Network (Testnet) blockchain.
           </p>
           <Badge variant="outline" className="mt-2" data-testid="badge-network-name">
             <Globe className="w-3 h-3 mr-1" />
