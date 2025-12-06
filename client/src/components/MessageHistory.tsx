@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 import { MessageSquare, RefreshCw, ExternalLink, User } from "lucide-react";
 import { ARC_TESTNET } from "@/hooks/use-web3";
 
@@ -13,15 +12,11 @@ interface Message {
 }
 
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
+const FUNCTION_SELECTOR = "0x56e89852";
 
-function decodeMessageFromInput(input: string): string | null {
+function decodeMessageFromHex(hexData: string): string {
   try {
-    if (!input || input.length < 10) return null;
-    
-    const functionSelector = input.slice(0, 10);
-    if (functionSelector !== "0x56e89852") return null;
-    
-    const data = input.slice(10);
+    const data = hexData.startsWith("0x") ? hexData.slice(2) : hexData;
     
     const offsetHex = data.slice(0, 64);
     const offset = parseInt(offsetHex, 16) * 2;
@@ -42,7 +37,7 @@ function decodeMessageFromInput(input: string): string | null {
     return message;
   } catch (err) {
     console.error("Error decoding message:", err);
-    return null;
+    return "";
   }
 }
 
@@ -57,23 +52,27 @@ export function MessageHistory() {
 
     try {
       const response = await fetch(
-        `${ARC_TESTNET.blockExplorerUrls[0]}/api?module=account&action=txlist&address=${CONTRACT_ADDRESS}&sort=desc`
+        `${ARC_TESTNET.blockExplorerUrls[0]}/api/v2/addresses/${CONTRACT_ADDRESS}/transactions?filter=to`
       );
       
       const data = await response.json();
       
-      if (data.status === "1" && data.result) {
+      if (data.items && data.items.length > 0) {
         const parsedMessages: Message[] = [];
         
-        for (const tx of data.result) {
-          if (tx.to?.toLowerCase() === CONTRACT_ADDRESS.toLowerCase() && tx.isError === "0") {
-            const message = decodeMessageFromInput(tx.input);
-            if (message) {
-              parsedMessages.push({
-                sender: tx.from,
-                message: message,
-                txHash: tx.hash,
-              });
+        for (const tx of data.items) {
+          if (tx.status === "ok" && tx.raw_input) {
+            const selector = tx.raw_input.slice(0, 10).toLowerCase();
+            if (selector === FUNCTION_SELECTOR) {
+              const inputData = tx.raw_input.slice(10);
+              const message = decodeMessageFromHex(inputData);
+              if (message) {
+                parsedMessages.push({
+                  sender: tx.from?.hash || "",
+                  message: message,
+                  txHash: tx.hash,
+                });
+              }
             }
           }
         }
