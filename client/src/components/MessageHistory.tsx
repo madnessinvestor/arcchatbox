@@ -15,6 +15,50 @@ const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
 const FUNCTION_SELECTOR = "0x56e89852";
 const VALID_SELECTORS = ["0x56e89852", "0x4e7f1264"];
 
+const BLOCKED_WORDS = [
+  "porn", "xxx", "sex", "nude", "naked", "onlyfans", "nsfw",
+  "scam", "hack", "phishing", "malware", "virus",
+  "casino", "gambling", "bet365", "poker",
+  "drug", "cocaine", "heroin", "meth",
+  "kill", "murder", "terrorist", "bomb",
+  "nigger", "faggot", "retard",
+  "fuck", "shit", "bitch", "cunt", "dick", "pussy", "ass",
+  "crypto airdrop", "free money", "send eth", "double your",
+  "telegram.me", "t.me/", "discord.gg", "bit.ly", "tinyurl"
+];
+
+const URL_PATTERN = /(?:https?:\/\/|www\.)[^\s]+/gi;
+
+function containsBlockedContent(text: string): boolean {
+  const lowerText = text.toLowerCase();
+  
+  for (const word of BLOCKED_WORDS) {
+    if (lowerText.includes(word.toLowerCase())) {
+      return true;
+    }
+  }
+  
+  if (URL_PATTERN.test(text)) {
+    URL_PATTERN.lastIndex = 0;
+    return true;
+  }
+  
+  return false;
+}
+
+function censorMessage(text: string): string {
+  let censored = text;
+  
+  for (const word of BLOCKED_WORDS) {
+    const regex = new RegExp(word, 'gi');
+    censored = censored.replace(regex, '*'.repeat(word.length));
+  }
+  
+  censored = censored.replace(URL_PATTERN, '[link removed]');
+  
+  return censored;
+}
+
 function decodeMessageFromHex(hexData: string): string {
   try {
     const data = hexData.startsWith("0x") ? hexData.slice(2) : hexData;
@@ -150,7 +194,7 @@ export function MessageHistory() {
                   data-testid={`message-item-${index}`}
                 >
                   <p className="text-sm break-words" data-testid={`text-message-${index}`}>
-                    {msg.message}
+                    {censorMessage(msg.message)}
                   </p>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
