@@ -7,6 +7,7 @@ import { WalletConnect } from "@/components/WalletConnect";
 import { MessageForm } from "@/components/MessageForm";
 import { TransactionStatus } from "@/components/TransactionStatus";
 import { ContractInfo } from "@/components/ContractInfo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useWeb3, ARC_TESTNET, switchToArcNetwork, addArcNetwork } from "@/hooks/use-web3";
 import { 
   MessageSquare, 
@@ -91,6 +92,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/20 flex items-center justify-center p-4">
+      <ThemeToggle />
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
