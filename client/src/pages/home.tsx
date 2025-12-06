@@ -8,6 +8,7 @@ import { MessageForm } from "@/components/MessageForm";
 import { TransactionStatus } from "@/components/TransactionStatus";
 import { ContractInfo } from "@/components/ContractInfo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MessageHistory } from "@/components/MessageHistory";
 import { useWeb3, ARC_TESTNET, switchToArcNetwork, addArcNetwork } from "@/hooks/use-web3";
 import { 
   MessageSquare, 
@@ -337,6 +338,8 @@ export default function Home() {
             )}
           </CardContent>
         </Card>
+
+        <MessageHistory />
 
         <div className="text-center text-sm text-muted-foreground space-y-3">
           <p>Powered by eMadness</p>
