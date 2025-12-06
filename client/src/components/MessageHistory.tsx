@@ -13,6 +13,7 @@ interface Message {
 
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
 const FUNCTION_SELECTOR = "0x56e89852";
+const VALID_SELECTORS = ["0x56e89852", "0x4e7f1264"];
 
 function decodeMessageFromHex(hexData: string): string {
   try {
@@ -63,7 +64,7 @@ export function MessageHistory() {
         for (const tx of data.items) {
           if (tx.status === "ok" && tx.raw_input) {
             const selector = tx.raw_input.slice(0, 10).toLowerCase();
-            if (selector === FUNCTION_SELECTOR) {
+            if (VALID_SELECTORS.includes(selector)) {
               const inputData = tx.raw_input.slice(10);
               const message = decodeMessageFromHex(inputData);
               if (message) {
