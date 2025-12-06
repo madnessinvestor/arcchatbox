@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { MessageSquare } from "lucide-react";
 import { ARC_TESTNET } from "@/hooks/use-web3";
 
-const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
+const CONTRACT_ADDRESS = "0x4BdAAED5E5D192254192197bD03d82C6f8F370B5";
 const VALID_SELECTORS = ["0x56e89852", "0x4e7f1264"];
 
 export function MessageCounter() {
