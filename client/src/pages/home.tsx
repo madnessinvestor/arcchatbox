@@ -107,7 +107,7 @@ export default function Home() {
             Arc Network - Message on Chain
           </h1>
           <p className="text-muted-foreground">
-            Send your message and eternalize it on the Arc Network (Testnet) blockchain.
+            Send your message and eternalize it on the Arc Testnet Blockchain.
           </p>
           <Badge variant="outline" className="mt-2" data-testid="badge-network-name">
             <Globe className="w-3 h-3 mr-1" />
