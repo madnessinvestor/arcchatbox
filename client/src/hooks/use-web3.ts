@@ -13,8 +13,22 @@ declare global {
 }
 
 const MESSAGE_CONTRACT_ABI = [
-  "function postMessage(string _message)",
-  "event NewMessage(address indexed sender, string message)"
+  {
+    "inputs": [{"internalType": "string", "name": "_message", "type": "string"}],
+    "name": "postMessage",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true, "internalType": "address", "name": "sender", "type": "address"},
+      {"indexed": false, "internalType": "string", "name": "message", "type": "string"}
+    ],
+    "name": "NewMessage",
+    "type": "event"
+  }
 ];
 
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
