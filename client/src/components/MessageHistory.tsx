@@ -86,7 +86,11 @@ function decodeMessageFromHex(hexData: string): string {
   }
 }
 
-export function MessageHistory() {
+interface MessageHistoryProps {
+  refreshTrigger?: number;
+}
+
+export function MessageHistory({ refreshTrigger = 0 }: MessageHistoryProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +141,15 @@ export function MessageHistory() {
   useEffect(() => {
     fetchMessages();
   }, []);
+
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      const timer = setTimeout(() => {
+        fetchMessages();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [refreshTrigger]);
 
   const formatAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;

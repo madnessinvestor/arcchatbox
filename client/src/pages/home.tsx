@@ -49,8 +49,15 @@ export default function Home() {
 
   const [isAddingNetwork, setIsAddingNetwork] = useState(false);
   const [faucetVisited, setFaucetVisited] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const isOnArcNetwork = chainId === ARC_TESTNET.chainId;
+
+  useEffect(() => {
+    if (txStatus === "success") {
+      setRefreshTrigger(prev => prev + 1);
+    }
+  }, [txStatus]);
 
   useEffect(() => {
     if (!isOnArcNetwork) {
