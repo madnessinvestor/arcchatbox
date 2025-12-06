@@ -37,7 +37,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       onClick={() => setIsDark(!isDark)}
-      className="fixed bottom-4 right-4 z-50 rounded-full shadow-lg"
+      className="fixed top-4 right-4 z-50 rounded-full shadow-lg"
       data-testid="button-theme-toggle"
     >
       {isDark ? (
