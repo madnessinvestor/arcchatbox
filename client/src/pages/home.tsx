@@ -25,6 +25,7 @@ import {
   Cast
 } from "lucide-react";
 import { SiX, SiGithub, SiYoutube, SiInstagram, SiTelegram } from "react-icons/si";
+import arcLogo from "@assets/Arc_1764982148542.png";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -96,9 +97,12 @@ export default function Home() {
       <ThemeToggle />
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <MessageSquare className="w-8 h-8 text-primary" />
-          </div>
+          <img 
+            src={arcLogo} 
+            alt="Arc Network Logo" 
+            className="w-32 h-32 mx-auto mb-2 object-contain"
+            data-testid="img-arc-logo"
+          />
           <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">
             Arc Network - Name On-Chain
           </h1>
