@@ -12,7 +12,7 @@ interface Message {
 }
 
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
-const FUNCTION_SELECTOR = "0x4e7f1264";
+const FUNCTION_SELECTOR = "0x56e89852";
 
 function decodeMessageFromHex(hexData: string): string {
   try {

@@ -15,7 +15,7 @@ declare global {
 const MESSAGE_CONTRACT_ABI = [
   {
     "inputs": [{"internalType": "string", "name": "_message", "type": "string"}],
-    "name": "postMessage",
+    "name": "leaveMessage",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -158,7 +158,7 @@ export function useWeb3() {
           state.signer
         );
 
-        const tx = await contract.postMessage(message);
+        const tx = await contract.leaveMessage(message);
         
         setState((prev) => ({
           ...prev,
