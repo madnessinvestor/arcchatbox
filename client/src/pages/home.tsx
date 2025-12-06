@@ -19,9 +19,10 @@ import {
   ExternalLink,
   Plus,
   ArrowRight,
-  Loader2
+  Loader2,
+  Cast
 } from "lucide-react";
-import { SiX, SiGithub } from "react-icons/si";
+import { SiX, SiGithub, SiYoutube, SiInstagram, SiTelegram } from "react-icons/si";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -337,26 +338,60 @@ export default function Home() {
 
         <div className="text-center text-sm text-muted-foreground space-y-3">
           <p>Powered by eMadness</p>
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-4 flex-wrap">
             <a 
               href="https://x.com/madnessinvestor" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
               data-testid="link-x-profile"
             >
               <SiX className="w-4 h-4" />
-              @madnessinvestor
             </a>
             <a 
               href="https://github.com/madnessinvestor" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
               data-testid="link-github-profile"
             >
               <SiGithub className="w-4 h-4" />
-              GitHub
+            </a>
+            <a 
+              href="https://www.youtube.com/@madnessinvestor" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              data-testid="link-youtube"
+            >
+              <SiYoutube className="w-4 h-4" />
+            </a>
+            <a 
+              href="https://warpcast.com/madnessinvestor" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              data-testid="link-farcaster"
+            >
+              <Cast className="w-4 h-4" />
+            </a>
+            <a 
+              href="https://www.instagram.com/madnessinvestor" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              data-testid="link-instagram"
+            >
+              <SiInstagram className="w-4 h-4" />
+            </a>
+            <a 
+              href="https://web.telegram.org/k/#@madnessinvestor" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              data-testid="link-telegram"
+            >
+              <SiTelegram className="w-4 h-4" />
             </a>
           </div>
           <a 
