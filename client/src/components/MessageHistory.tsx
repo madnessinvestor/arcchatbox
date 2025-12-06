@@ -4,21 +4,47 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, RefreshCw, ExternalLink, User } from "lucide-react";
-import { JsonRpcProvider, Contract } from "ethers";
 import { ARC_TESTNET } from "@/hooks/use-web3";
 
 interface Message {
   sender: string;
   message: string;
   txHash: string;
-  blockNumber: number;
 }
 
-const MESSAGE_CONTRACT_ABI = [
-  "event NewMessage(address indexed sender, string message)"
-];
-
 const CONTRACT_ADDRESS = "0x0dFA6268F2B64AFD28E75901B52a6D0Ce74cEd6F";
+
+function decodeMessageFromInput(input: string): string | null {
+  try {
+    if (!input || input.length < 10) return null;
+    
+    const functionSelector = input.slice(0, 10);
+    if (functionSelector !== "0x56e89852") return null;
+    
+    const data = input.slice(10);
+    
+    const offsetHex = data.slice(0, 64);
+    const offset = parseInt(offsetHex, 16) * 2;
+    
+    const lengthHex = data.slice(offset, offset + 64);
+    const length = parseInt(lengthHex, 16);
+    
+    const messageHex = data.slice(offset + 64, offset + 64 + length * 2);
+    
+    let message = "";
+    for (let i = 0; i < messageHex.length; i += 2) {
+      const charCode = parseInt(messageHex.slice(i, i + 2), 16);
+      if (charCode > 0) {
+        message += String.fromCharCode(charCode);
+      }
+    }
+    
+    return message;
+  } catch (err) {
+    console.error("Error decoding message:", err);
+    return null;
+  }
+}
 
 export function MessageHistory() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -30,23 +56,32 @@ export function MessageHistory() {
     setError(null);
 
     try {
-      const provider = new JsonRpcProvider(ARC_TESTNET.rpcUrls[0]);
-      const contract = new Contract(CONTRACT_ADDRESS, MESSAGE_CONTRACT_ABI, provider);
-
-      const currentBlock = await provider.getBlockNumber();
-      const fromBlock = Math.max(0, currentBlock - 10000);
-
-      const filter = contract.filters.NewMessage();
-      const events = await contract.queryFilter(filter, fromBlock, currentBlock);
-
-      const parsedMessages: Message[] = events.map((event: any) => ({
-        sender: event.args[0],
-        message: event.args[1],
-        txHash: event.transactionHash,
-        blockNumber: event.blockNumber,
-      })).reverse();
-
-      setMessages(parsedMessages);
+      const response = await fetch(
+        `${ARC_TESTNET.blockExplorerUrls[0]}/api?module=account&action=txlist&address=${CONTRACT_ADDRESS}&sort=desc`
+      );
+      
+      const data = await response.json();
+      
+      if (data.status === "1" && data.result) {
+        const parsedMessages: Message[] = [];
+        
+        for (const tx of data.result) {
+          if (tx.to?.toLowerCase() === CONTRACT_ADDRESS.toLowerCase() && tx.isError === "0") {
+            const message = decodeMessageFromInput(tx.input);
+            if (message) {
+              parsedMessages.push({
+                sender: tx.from,
+                message: message,
+                txHash: tx.hash,
+              });
+            }
+          }
+        }
+        
+        setMessages(parsedMessages);
+      } else {
+        setMessages([]);
+      }
     } catch (err: any) {
       console.error("Error fetching messages:", err);
       setError("Failed to load messages");
@@ -114,6 +149,9 @@ export function MessageHistory() {
                   className="p-3 rounded-lg bg-muted/50 border border-border space-y-2"
                   data-testid={`message-item-${index}`}
                 >
+                  <p className="text-sm break-words" data-testid={`text-message-${index}`}>
+                    {msg.message}
+                  </p>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <User className="w-3 h-3 text-muted-foreground" />
@@ -132,12 +170,6 @@ export function MessageHistory() {
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
-                  <p className="text-sm break-words" data-testid={`text-message-${index}`}>
-                    {msg.message}
-                  </p>
-                  <Badge variant="secondary" className="text-xs">
-                    Block #{msg.blockNumber}
-                  </Badge>
                 </div>
               ))}
             </div>
