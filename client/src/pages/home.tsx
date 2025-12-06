@@ -104,7 +104,7 @@ export default function Home() {
             data-testid="img-arc-logo"
           />
           <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">
-            Arc Network - Message on Chain
+            Arc Network — Message On-Chain
           </h1>
           <p className="text-muted-foreground">
             Send your message and eternalize it on the Arc Testnet Blockchain.
