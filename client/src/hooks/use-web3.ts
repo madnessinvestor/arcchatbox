@@ -171,8 +171,16 @@ export function useWeb3() {
           ...prev,
           txStatus: "success",
         }));
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Transaction failed";
+      } catch (err: any) {
+        let errorMessage = "Transaction failed";
+        
+        if (err?.code === "ACTION_REJECTED" || err?.code === 4001 || 
+            err?.message?.includes("user rejected") || err?.message?.includes("User rejected")) {
+          errorMessage = "Transaction Cancelled";
+        } else if (err instanceof Error) {
+          errorMessage = err.message;
+        }
+        
         setState((prev) => ({
           ...prev,
           txStatus: "error",

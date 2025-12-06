@@ -2,13 +2,39 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageSquare, RefreshCw, ExternalLink, User } from "lucide-react";
+import { MessageSquare, RefreshCw, ExternalLink, User, Clock } from "lucide-react";
 import { ARC_TESTNET } from "@/hooks/use-web3";
 
 interface Message {
   sender: string;
   message: string;
   txHash: string;
+  timestamp: string;
+}
+
+function getRelativeTime(timestamp: string): string {
+  const now = new Date();
+  const then = new Date(timestamp);
+  const diffInSeconds = Math.floor((now.getTime() - then.getTime()) / 1000);
+  
+  if (diffInSeconds < 60) {
+    return "just now";
+  } else if (diffInSeconds < 3600) {
+    const minutes = Math.floor(diffInSeconds / 60);
+    return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+  } else if (diffInSeconds < 86400) {
+    const hours = Math.floor(diffInSeconds / 3600);
+    return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  } else if (diffInSeconds < 2592000) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return `${days} ${days === 1 ? "day" : "days"} ago`;
+  } else if (diffInSeconds < 31536000) {
+    const months = Math.floor(diffInSeconds / 2592000);
+    return `${months} ${months === 1 ? "month" : "months"} ago`;
+  } else {
+    const years = Math.floor(diffInSeconds / 31536000);
+    return `${years} ${years === 1 ? "year" : "years"} ago`;
+  }
 }
 
 const CONTRACT_ADDRESS = "0x4BdAAED5E5D192254192197bD03d82C6f8F370B5";
@@ -120,6 +146,7 @@ export function MessageHistory({ refreshTrigger = 0 }: MessageHistoryProps) {
                   sender: tx.from?.hash || "",
                   message: message,
                   txHash: tx.hash,
+                  timestamp: tx.timestamp || tx.block?.timestamp || new Date().toISOString(),
                 });
               }
             }
@@ -210,11 +237,19 @@ export function MessageHistory({ refreshTrigger = 0 }: MessageHistoryProps) {
                     {censorMessage(msg.message)}
                   </p>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <User className="w-3 h-3 text-muted-foreground" />
-                      <span className="text-xs font-mono text-muted-foreground">
-                        {formatAddress(msg.sender)}
-                      </span>
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <div className="flex items-center gap-1">
+                        <User className="w-3 h-3 text-muted-foreground" />
+                        <span className="text-xs font-mono text-muted-foreground">
+                          {formatAddress(msg.sender)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">
+                          {getRelativeTime(msg.timestamp)}
+                        </span>
+                      </div>
                     </div>
                     <a
                       href={getExplorerUrl(msg.txHash)}
