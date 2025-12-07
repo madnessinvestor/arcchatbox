@@ -99,6 +99,8 @@ export function useWeb3() {
       const signer = await provider.getSigner();
       const network = await provider.getNetwork();
 
+      localStorage.setItem("walletConnected", "true");
+      
       setState({
         address: accounts[0],
         isConnected: true,
@@ -121,6 +123,8 @@ export function useWeb3() {
   }, []);
 
   const disconnectWallet = useCallback(() => {
+    localStorage.removeItem("walletConnected");
+    
     setState({
       address: null,
       isConnected: false,
@@ -177,6 +181,10 @@ export function useWeb3() {
         if (err?.code === "ACTION_REJECTED" || err?.code === 4001 || 
             err?.message?.includes("user rejected") || err?.message?.includes("User rejected")) {
           errorMessage = "Transaction Cancelled";
+        } else if (err?.code === "CALL_EXCEPTION" || 
+                   err?.message?.includes("0x28a8a905") || 
+                   err?.data === "0x28a8a905") {
+          errorMessage = "You have reached the limit of 5 messages per wallet";
         } else if (err instanceof Error) {
           errorMessage = err.message;
         }
@@ -198,6 +206,45 @@ export function useWeb3() {
       txHash: null,
       error: null,
     }));
+  }, []);
+
+  // Auto-reconnect on page load if previously connected
+  useEffect(() => {
+    const autoReconnect = async () => {
+      if (!window.ethereum) return;
+      
+      const wasConnected = localStorage.getItem("walletConnected") === "true";
+      if (!wasConnected) return;
+      
+      try {
+        const accounts = await window.ethereum.request({
+          method: "eth_accounts",
+        }) as string[];
+        
+        if (accounts.length > 0) {
+          const provider = new BrowserProvider(window.ethereum);
+          const signer = await provider.getSigner();
+          const network = await provider.getNetwork();
+          
+          setState({
+            address: accounts[0],
+            isConnected: true,
+            isConnecting: false,
+            chainId: Number(network.chainId),
+            provider,
+            signer,
+            error: null,
+            txStatus: "idle",
+            txHash: null,
+          });
+        }
+      } catch (err) {
+        console.error("Auto-reconnect failed:", err);
+        localStorage.removeItem("walletConnected");
+      }
+    };
+    
+    autoReconnect();
   }, []);
 
   useEffect(() => {
